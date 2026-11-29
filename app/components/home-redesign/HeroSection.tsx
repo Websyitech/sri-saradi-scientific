@@ -31,6 +31,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenEnquiry, motionP
         <div className="hero-copy-wrap">
           <div className="hero-copy">
             <h1>
+              <span className="hero-h1-kicker">Solarbio reagents &amp; lab filters supplier in India</span>
               From scientific need
               <br />
               <span className="hero-typed-line">

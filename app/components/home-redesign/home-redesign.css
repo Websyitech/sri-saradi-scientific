@@ -3525,3 +3525,7 @@ button.text-link{background:none;border:0;border-bottom:1px solid #b9c6d6;paddin
     text-align: center;
   }
 }
+
+/* Keyword line inside the hero H1 (SEO), styled as a small eyebrow above the slogan. */
+.homepage-redesign .hero.home-hero .hero-copy h1 .hero-h1-kicker{display:block;margin-bottom:18px;font-size:13px !important;line-height:1.4;font-weight:600;font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:#cfe3f5 !important}
+@media(max-width:760px){.homepage-redesign .hero.home-hero .hero-copy h1 .hero-h1-kicker{font-size:11px !important;margin-bottom:12px}}
