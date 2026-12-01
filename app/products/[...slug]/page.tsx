@@ -115,6 +115,8 @@ export default async function ProductPage({ params }: Props) {
         const prices = (product.variants || [])
           .map((v) => Number(v.price))
           .filter((n) => Number.isFinite(n) && n > 0);
+        // Google rejects Product markup without offers/review/rating; price-on-request items get none.
+        if (!prices.length) return null;
         const url = `${SITE}/products/${encodeURIComponent(product.catalogNumber)}`;
         return {
           "@context": "https://schema.org",
