@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import QuickQuote from '@/app/components/QuickQuote';
 import { BRAND, SITE, displayCategory, type BrandCategory, type BrandProduct } from './brandData';
 
 type Props = {
@@ -72,9 +73,9 @@ export default function BrandView({ heading, intro, path, total, categories, pro
             <Link href={browseHref} style={{ background: '#fff', color: NAVY, padding: '12px 22px', borderRadius: 8, fontWeight: 600, textDecoration: 'none' }}>
               {browseLabel}
             </Link>
-            <Link href="/contact" style={{ border: '1px solid #fff', color: '#fff', padding: '12px 22px', borderRadius: 8, fontWeight: 600, textDecoration: 'none' }}>
-              Request a quotation
-            </Link>
+          </div>
+          <div style={{ marginTop: 16 }}>
+            <QuickQuote product={heading} light />
           </div>
         </div>
       </section>

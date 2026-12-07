@@ -81,7 +81,7 @@ function generateCustomerEmailHTML(data: EnquiryData): string {
             <li>MSDS documents</li>
           </ul>
 
-          <p>We appreciate your patience. For urgent enquiries, please call us at <span class="phone">+91 7407607444</span>.</p>
+          <p>We appreciate your patience. For urgent enquiries, please call us at <span class="phone">+91 72076 07444</span>.</p>
 
           <p>Best regards,<br><strong>Sri Saradi Scientific Team</strong></p>
         </div>

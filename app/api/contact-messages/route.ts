@@ -19,7 +19,8 @@ export async function POST(request: Request) {
     const body = await request.json();
     console.log("Contact message received:", { name: body.name, email: body.email, subject: body.subject, hasMessage: !!body.message });
 
-    if (!body.name || !body.email || !body.message) {
+    // Quick-quote buttons ask for a phone number and make email optional.
+    if (!body.name || (!body.email && !body.phone) || !body.message) {
       console.log("Contact message validation failed:", { name: !!body.name, email: !!body.email, message: !!body.message });
       return NextResponse.json(
         { error: "Missing required fields" },
@@ -30,7 +31,7 @@ export async function POST(request: Request) {
     const message = await prisma.contactMessage.create({
       data: {
         name: body.name,
-        email: body.email,
+        email: body.email || "",
         phone: body.phone || null,
         subject: body.subject || null,
         message: body.message,
@@ -54,8 +55,8 @@ export async function POST(request: Request) {
       // Send notification to admin
       const notificationSent = await sendContactFormNotification(emailData);
       
-      // Send confirmation to customer
-      const confirmationSent = await sendContactConfirmation(emailData);
+      // Send confirmation to customer (only when they gave an email)
+      const confirmationSent = body.email ? await sendContactConfirmation(emailData) : false;
       
       console.log("Email notifications:", { 
         notification: notificationSent, 

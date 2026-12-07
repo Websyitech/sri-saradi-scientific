@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PAGES, getPage, skusFor } from "../data";
+import QuickQuote from "@/app/components/QuickQuote";
 
 const SITE = "https://srisaradiscientific.com";
 const NAVY = "#2D2B7F";
@@ -82,7 +83,7 @@ export default async function FilterPage({ params }: Props) {
             Orient Filtr filters supplied by Sri Saradi Scientific, Hyderabad — INR quotation with GST invoice and delivery across India.
           </p>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 22 }}>
-            <Link href="/contact" style={{ background: "#fff", color: NAVY, padding: "12px 22px", borderRadius: 8, fontWeight: 600, textDecoration: "none" }}>Request a quotation</Link>
+            <QuickQuote product={p.h1} light />
             <a href="/assets/Orientfiltr Lab Filtration Products Catalog 2026.pdf" style={{ border: "1px solid #fff", color: "#fff", padding: "12px 22px", borderRadius: 8, fontWeight: 600, textDecoration: "none" }}>Download catalogue (PDF)</a>
           </div>
         </div>
@@ -125,10 +126,10 @@ export default async function FilterPage({ params }: Props) {
             <h2 style={{ fontSize: 24, color: NAVY, margin: "0 0 14px" }}>Part numbers ({items.length})</h2>
             <div style={{ overflowX: "auto" }}>
               <table style={{ borderCollapse: "collapse", width: "100%", background: "#fff" }}>
-                <thead><tr><th style={{ ...cell, background: "#f3f4f6" }}>Part number</th><th style={{ ...cell, background: "#f3f4f6" }}>Description</th><th style={{ ...cell, background: "#f3f4f6" }}>Pack</th></tr></thead>
+                <thead><tr><th style={{ ...cell, background: "#f3f4f6" }}>Part number</th><th style={{ ...cell, background: "#f3f4f6" }}>Description</th><th style={{ ...cell, background: "#f3f4f6" }}>Pack</th><th style={{ ...cell, background: "#f3f4f6" }}></th></tr></thead>
                 <tbody>
                   {items.map((s) => (
-                    <tr key={s.id}><td style={{ ...cell, fontWeight: 600, whiteSpace: "nowrap" }}>{s.id}</td><td style={cell}>{s.description}</td><td style={{ ...cell, whiteSpace: "nowrap" }}>{s.pack} pcs</td></tr>
+                    <tr key={s.id}><td style={{ ...cell, fontWeight: 600, whiteSpace: "nowrap" }}>{s.id}</td><td style={cell}>{s.description}</td><td style={{ ...cell, whiteSpace: "nowrap" }}>{s.pack} pcs</td><td style={cell}><QuickQuote product={`${s.id} ${s.description}`} variant="small" /></td></tr>
                   ))}
                 </tbody>
               </table>

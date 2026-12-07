@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cache } from "react";
 import prisma from "@/app/lib/prisma";
+import QuickQuote from "@/app/components/QuickQuote";
 
 /**
  * Server-rendered extra content for a product page: full specification table,
@@ -145,6 +146,10 @@ export default async function ProductSeoDetails({ catalogNumber }: { catalogNumb
 
   return (
     <section style={{ maxWidth: 1200, margin: "0 auto", padding: "8px 20px 56px", color: "#1f2937" }}>
+      <div style={{ background: "#f7f8fc", border: "1px solid #e5e7eb", borderRadius: 12, padding: "18px 20px", marginBottom: 32 }}>
+        <p style={{ margin: "0 0 12px", fontWeight: 600 }}>Need a price for {p.catalogNumber}? Get a quotation in INR within 24 hours.</p>
+        <QuickQuote product={`${p.catalogNumber} ${name}`} />
+      </div>
       <div style={{ display: "grid", gap: 32, gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))" }}>
         <div>
           <h2 style={{ fontSize: 22, color: NAVY, margin: "0 0 14px" }}>About {name}</h2>
