@@ -712,7 +712,7 @@ export default function ProductDetailPage({ initialProduct = null }: { initialPr
                         fontSize: "14px",
                         boxSizing: "border-box",
                       }}
-                      placeholder="Enter your full name"
+                      placeholder="Full name *"
                     />
                   </div>
 
@@ -732,7 +732,7 @@ export default function ProductDetailPage({ initialProduct = null }: { initialPr
                         fontSize: "14px",
                         boxSizing: "border-box",
                       }}
-                      placeholder="Enter your email"
+                      placeholder="Email *"
                     />
                   </div>
 
@@ -752,7 +752,7 @@ export default function ProductDetailPage({ initialProduct = null }: { initialPr
                         fontSize: "14px",
                         boxSizing: "border-box",
                       }}
-                      placeholder="Enter your company"
+                      placeholder="Company (optional)"
                     />
                   </div>
 
@@ -772,7 +772,7 @@ export default function ProductDetailPage({ initialProduct = null }: { initialPr
                         fontSize: "14px",
                         boxSizing: "border-box",
                       }}
-                      placeholder="Enter your phone number"
+                      placeholder="Phone (optional)"
                     />
                   </div>
 
@@ -825,6 +825,14 @@ export default function ProductDetailPage({ initialProduct = null }: { initialPr
                       {submitting ? "Submitting..." : "Submit Quote"}
                     </button>
                   </div>
+                  <a
+                    href={`https://wa.me/917207607444?text=${encodeURIComponent(`Hi, I'd like a quote for ${product.name}${product.catalogNumber ? ` (Cat. No. ${product.catalogNumber})` : ""}`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ display: "block", marginTop: "12px", textAlign: "center", fontSize: "13px", color: "#1a8f4c", fontWeight: 600, textDecoration: "none" }}
+                  >
+                    Or ask on WhatsApp →
+                  </a>
                     </>
                   )}
                 </div>
