@@ -626,7 +626,14 @@ export default function ProductDetailPage({ initialProduct = null }: { initialPr
             {/* Get Quote Button */}
             {product.variants && (
               <button
-                onClick={() => setShowQuoteForm(true)}
+                onClick={() => {
+                  // No pack chosen yet: quote 1 of the selected (or first) pack instead of ignoring the click
+                  if (!Object.values(quantities).some((q) => q > 0)) {
+                    const v = selectedVariant ?? product.variants?.[0]?.id;
+                    if (v) setQuantities((prev) => ({ ...prev, [v]: 1 }));
+                  }
+                  setShowQuoteForm(true);
+                }}
                 style={{
                   background: "var(--primary)",
                   color: "#fff",
@@ -642,10 +649,7 @@ export default function ProductDetailPage({ initialProduct = null }: { initialPr
                   marginTop: "20px",
                   width: "100%",
                   justifyContent: "center",
-                  opacity: Object.values(quantities).some((q) => q > 0) ? 1 : 0.5,
-                  pointerEvents: Object.values(quantities).some((q) => q > 0) ? "auto" : "none",
                 }}
-                disabled={!Object.values(quantities).some((q) => q > 0)}
               >
                 <FaShoppingCart style={{ fontSize: "16px" }} />
                 Get Quote
