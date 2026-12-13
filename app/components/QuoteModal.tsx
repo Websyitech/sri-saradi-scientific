@@ -350,14 +350,13 @@ export default function QuoteModal({ isOpen, onClose, items, user }: QuoteModalP
 
           <div>
             <label style={{ display: "block", fontSize: "13px", fontWeight: 600, color: "#555", marginBottom: "6px" }}>
-              Additional Notes {items.length === 0 ? "*" : ""}
+              Product details or notes (optional)
             </label>
             <textarea
               name="notes"
               value={formData.notes}
               onChange={handleChange}
-              required={items.length === 0}
-              placeholder="Please mention product details such as Product Name, CAS No. if present, Specifications required etc. If nothing specific to mention, please write NA"
+              placeholder="e.g. product name, CAS no., pack size or quantity"
               rows={3}
               style={{
                 width: "100%",
@@ -391,6 +390,19 @@ export default function QuoteModal({ isOpen, onClose, items, user }: QuoteModalP
           >
             {loading ? "Submitting..." : "Submit Quote Request"}
           </button>
+
+          <a
+            href={`https://wa.me/917207607444?text=${encodeURIComponent(
+              items.length
+                ? `Hi, I'd like a quote for: ${items.map((i) => `${i.name}${i.sku ? ` (${i.sku})` : ""} x${i.quantity}`).join(", ")}`
+                : "Hi, I'd like a quote for a product"
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ textAlign: "center", fontSize: "13px", color: "#1a8f4c", fontWeight: 600, textDecoration: "none" }}
+          >
+            Or ask on WhatsApp →
+          </a>
         </form>
       </div>
     </div>
