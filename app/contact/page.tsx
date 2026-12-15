@@ -1,6 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { getCountries, getCountryCallingCode, getExampleNumber, type CountryCode } from "libphonenumber-js/max";
+import examples from "libphonenumber-js/mobile/examples";
+import { normalizeContactPhone } from "@/app/lib/contactPhone";
+
+const invalidPhoneMessage = "Enter a valid phone number for the selected country.";
 
 interface ContactPageData {
   title: string;
@@ -36,8 +41,20 @@ export default function ContactPage() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState("");
   const [error, setError] = useState("");
+  const [phoneCountry, setPhoneCountry] = useState<CountryCode>("IN");
+  const [countries, setCountries] = useState<{ code: CountryCode; name: string }[]>(
+    () => getCountries().map((code) => ({ code, name: code }))
+  );
+  const [phoneError, setPhoneError] = useState("");
+  const phoneInput = useRef<HTMLInputElement>(null);
+  const phoneExample = getExampleNumber(phoneCountry, examples)?.formatNational();
 
   useEffect(() => {
+    // Country names can differ across server and browser ICU versions.
+    const countryNames = new Intl.DisplayNames(["en"], { type: "region" });
+    setCountries(getCountries()
+      .map((code) => ({ code, name: countryNames.of(code) || code }))
+      .sort((a, b) => a.name.localeCompare(b.name, "en")));
     fetchContactData();
   }, []);
 
@@ -67,11 +84,20 @@ export default function ContactPage() {
     setError("");
     setSuccess("");
 
+    const phone = normalizeContactPhone(formData.phone, phoneCountry);
+    if (!phone) {
+      setPhoneError(invalidPhoneMessage);
+      setLoading(false);
+      phoneInput.current?.focus();
+      return;
+    }
+    setPhoneError("");
+
     try {
       const response = await fetch("/api/contact-messages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, phone, phoneCountry, requirePhone: true }),
       });
 
       if (!response.ok) {
@@ -387,6 +413,7 @@ export default function ContactPage() {
 
                 <div>
                   <label
+                    htmlFor="contact-phone"
                     style={{
                       display: "block",
                       fontSize: "14px",
@@ -395,23 +422,75 @@ export default function ContactPage() {
                       marginBottom: "8px",
                     }}
                   >
-                    Phone
+                    Phone number *
                   </label>
-                  <input
-                    type="tel"
-                    name="phone"
-                    value={formData.phone}
-                    onChange={handleInputChange}
-                    placeholder="+91-XXXXXXXXXX"
-                    style={{
-                      width: "100%",
-                      padding: "12px",
-                      border: "1px solid #ddd",
-                      borderRadius: "6px",
-                      fontSize: "14px",
-                      boxSizing: "border-box",
-                    }}
-                  />
+                  <div style={{ display: "grid", gridTemplateColumns: "min(120px, 40%) minmax(0, 1fr)", gap: "8px" }}>
+                    <select
+                      id="contact-phone-country"
+                      name="phoneCountry"
+                      aria-label="Country / calling code"
+                      value={phoneCountry}
+                      onChange={(e) => {
+                        setPhoneCountry(e.target.value as CountryCode);
+                        setPhoneError("");
+                      }}
+                      required
+                      style={{
+                        width: "100%",
+                        minWidth: 0,
+                        minHeight: "44px",
+                        padding: "12px 8px",
+                        border: "1px solid #ddd",
+                        borderRadius: "6px",
+                        fontSize: "14px",
+                        background: "#fff",
+                      }}
+                    >
+                      {countries.map(({ code, name }) => (
+                        <option key={code} value={code}>
+                          {name} (+{getCountryCallingCode(code)})
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      ref={phoneInput}
+                      id="contact-phone"
+                      type="tel"
+                      name="phone"
+                      autoComplete="tel-national"
+                      value={formData.phone}
+                      onChange={(e) => {
+                        handleInputChange(e);
+                        setPhoneError("");
+                      }}
+                      onBlur={() => setPhoneError(
+                        normalizeContactPhone(formData.phone, phoneCountry) ? "" : invalidPhoneMessage
+                      )}
+                      required
+                      aria-invalid={phoneError ? true : undefined}
+                      aria-describedby={phoneError ? "contact-phone-hint contact-phone-error" : "contact-phone-hint"}
+                      placeholder={phoneExample}
+                      style={{
+                        width: "100%",
+                        minWidth: 0,
+                        minHeight: "44px",
+                        padding: "12px",
+                        border: "1px solid #ddd",
+                        borderRadius: "6px",
+                        fontSize: "14px",
+                        boxSizing: "border-box",
+                      }}
+                    />
+                  </div>
+                  <p id="contact-phone-hint" style={{ margin: "8px 0 0", fontSize: "13px", color: "#555" }}>
+                    {phoneExample ? `Example: ${phoneExample}. ` : ""}
+                    Enter a national number or include +{getCountryCallingCode(phoneCountry)}.
+                  </p>
+                  {phoneError && (
+                    <p id="contact-phone-error" role="alert" style={{ margin: "8px 0 0", fontSize: "14px", color: "#b91c1c" }}>
+                      {phoneError}
+                    </p>
+                  )}
                 </div>
 
                 <div>

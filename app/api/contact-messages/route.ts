@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/app/lib/prisma";
 import { sendContactFormNotification, sendContactConfirmation } from "@/app/lib/email";
+import { normalizeContactPhone } from "@/app/lib/contactPhone";
 
 export async function GET() {
   try {
@@ -18,6 +19,23 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
     console.log("Contact message received:", { name: body.name, email: body.email, subject: body.subject, hasMessage: !!body.message });
+
+    if (body.requirePhone === true) {
+      if (typeof body.phone !== "string" || !body.phone.trim()) {
+        return NextResponse.json(
+          { error: "Please enter your phone number." },
+          { status: 400 }
+        );
+      }
+      const phone = normalizeContactPhone(body.phone, body.phoneCountry);
+      if (!phone) {
+        return NextResponse.json(
+          { error: "Enter a valid phone number for the selected country." },
+          { status: 400 }
+        );
+      }
+      body.phone = phone;
+    }
 
     // Quick-quote buttons ask for a phone number and make email optional.
     if (!body.name || (!body.email && !body.phone) || !body.message) {
