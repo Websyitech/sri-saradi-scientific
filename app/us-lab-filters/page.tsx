@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import skus from "../../public/us-lab-filters/skus.json";
 import FilterInteractions from "./FilterInteractions";
 import "./filters.css";
@@ -51,8 +52,14 @@ export default function UsLabFiltersPage() {
               </div>
             </div>
             <figure className="product-shot">
-              <span className="photo-slot hero-slot" data-photo-slot="hero" aria-hidden="true">
-                <span className="frame-mark"></span>
+              <span className="photo-slot hero-slot">
+                <Image
+                  src="/assets/laboratory-syringe-filters.webp"
+                  alt="Gloved laboratory technician handling syringe filters beside pipette tips and sample vials"
+                  fill
+                  sizes="(max-width: 920px) 45vw, 450px"
+                  priority
+                />
               </span>
               <figcaption>
                 <span>

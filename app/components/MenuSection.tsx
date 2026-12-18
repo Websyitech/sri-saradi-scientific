@@ -26,9 +26,9 @@ const leftMenuItems: MainMenuItem[] = [
   { label: "Products", href: "/products", hasMegaMenu: true },
   // { label: "Lab Consumables", href: "#", hasDropdown: true },
   { label: "Services", href: "/services" },
-  { label: "CRO Services", href: "/cro-services", hasDropdown: true },
+  // { label: "CRO Services", href: "/cro-services", hasDropdown: true },
   { label: "Resources", href: "/resources", hasDropdown: true },
-  { label: "Catalogues", href: "/catalogue" },
+  // { label: "Catalogues", href: "/catalogue" },
 ];
 
 const rightMenuItems: MainMenuItem[] = [
