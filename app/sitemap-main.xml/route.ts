@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/app/lib/prisma";
 import { ARTICLES } from "@/app/guides/articles";
-import { PAGES as FILTER_PAGES } from "@/app/filters/data";
+import { PAGES as FILTER_PAGES, ALL_PARTS } from "@/app/filters/data";
 
 export async function GET() {
   try {
@@ -34,6 +34,8 @@ export async function GET() {
       ...ARTICLES.map((a) => ({ path: `/guides/${a.slug}`, priority: "0.7" })),
       { path: "/filters", priority: "0.8" },
       ...FILTER_PAGES.map((p) => ({ path: `/filters/${p.slug}`, priority: "0.8" })),
+      { path: "/orient-filtr", priority: "0.8" },
+      ...ALL_PARTS.map((s) => ({ path: `/orient-filtr/${s.id}`, priority: "0.6" })),
       { path: "/omni-search", priority: "0.8" },
       { path: "/services", priority: "0.8" },
       { path: "/lab-consumables", priority: "0.7" },

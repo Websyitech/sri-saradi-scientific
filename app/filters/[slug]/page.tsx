@@ -80,7 +80,7 @@ export default async function FilterPage({ params }: Props) {
           </nav>
           <h1 style={{ fontSize: "clamp(28px, 4vw, 40px)", margin: "0 0 12px", lineHeight: 1.2 }}>{p.h1}</h1>
           <p style={{ fontSize: 18, margin: 0, opacity: 0.9, maxWidth: 760 }}>
-            Orient Filtr filters supplied by Sri Saradi Scientific, Hyderabad — INR quotation with GST invoice and delivery across India.
+            <Link href="/orient-filtr" style={{ color: "#fff", textDecoration: "underline" }}>Orient Filtr</Link> filters supplied by Sri Saradi Scientific, Hyderabad — INR quotation with GST invoice and delivery across India.
           </p>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 22 }}>
             <QuickQuote product={p.h1} light />
@@ -129,7 +129,7 @@ export default async function FilterPage({ params }: Props) {
                 <thead><tr><th style={{ ...cell, background: "#f3f4f6" }}>Part number</th><th style={{ ...cell, background: "#f3f4f6" }}>Description</th><th style={{ ...cell, background: "#f3f4f6" }}>Pack</th><th style={{ ...cell, background: "#f3f4f6" }}></th></tr></thead>
                 <tbody>
                   {items.map((s) => (
-                    <tr key={s.id}><td style={{ ...cell, fontWeight: 600, whiteSpace: "nowrap" }}>{s.id}</td><td style={cell}>{s.description}</td><td style={{ ...cell, whiteSpace: "nowrap" }}>{s.pack} pcs</td><td style={cell}><QuickQuote product={`${s.id} ${s.description}`} variant="small" /></td></tr>
+                    <tr key={s.id}><td style={{ ...cell, fontWeight: 600, whiteSpace: "nowrap" }}><Link href={`/orient-filtr/${s.id}`} style={{ color: NAVY }}>{s.id}</Link></td><td style={cell}>{s.description}</td><td style={{ ...cell, whiteSpace: "nowrap" }}>{s.pack} pcs</td><td style={cell}><QuickQuote product={`${s.id} ${s.description}`} variant="small" /></td></tr>
                   ))}
                 </tbody>
               </table>

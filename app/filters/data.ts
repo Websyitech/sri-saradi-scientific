@@ -245,3 +245,75 @@ export const VENTING: Sku[] = [
 
 export const getPage = (slug: string) => PAGES.find((p) => p.slug === slug);
 export const skusFor = (p: FilterPage) => (p.skus ? [...SKUS, ...VENTING].filter(p.skus) : []);
+
+/* ---------- Individual part-number pages (/orient-filtr/<part>) ---------- */
+
+export const ALL_PARTS: Sku[] = [...SKUS, ...VENTING];
+export const getPart = (id: string) => ALL_PARTS.find((s) => s.id.toLowerCase() === id.toLowerCase());
+
+export type PartSpec = {
+  type: string;
+  material: string;
+  wettability: string;
+  diameter: string;
+  pore: string;
+  sterile: boolean;
+  housing: string;
+  grid: string;
+};
+
+export function specOf(s: Sku): PartSpec {
+  const d = s.description;
+  const material = d.match(/\b(Nylon|PES|PTFE|PVDF|CA|MCE)\b/)?.[1] ?? "";
+  return {
+    type:
+      s.family === "grid" ? "Gridded membrane filter" : s.family === "disc" ? "Membrane filter disc" : s.family === "venting" ? "Venting filter (disc capsule)" : "Syringe filter",
+    material: material === "CA" ? "Cellulose acetate (CA)" : material === "MCE" ? "Mixed cellulose ester (MCE)" : material,
+    wettability: /Hydrophobic/.test(d) ? "Hydrophobic" : /Hydrophilic/.test(d) || /Nylon|PES|CA|MCE/.test(material) ? "Hydrophilic" : material === "PTFE" ? "Hydrophobic" : "",
+    diameter: d.match(/(\d+)\s*mm/)?.[1] ? `${d.match(/(\d+)\s*mm/)![1]} mm` : "",
+    pore: d.match(/(0\.\d+)\s*µm/)?.[1] ? `${d.match(/(0\.\d+)\s*µm/)![1]} µm` : "",
+    sterile: /\bSterile\b/.test(d) && !/Non-?sterile|Nonsterile/i.test(d),
+    housing: s.family === "syringe" || s.family === "sterile" ? (/Welded/.test(d) ? "Welded polypropylene (no adhesive)" : "Polypropylene, standard") : s.family === "venting" ? "Polypropylene" : "",
+    grid: /Black\/White/.test(d) ? "Black grid on white membrane" : /White\/Black/.test(d) ? "White grid on black membrane" : "",
+  };
+}
+
+const USES: Record<string, string> = {
+  Nylon: "HPLC sample preparation and filtering aqueous or organic solutions; not recommended for protein samples",
+  PES: "sterile filtration of buffers, culture media and biological samples, with low protein binding",
+  PTFE: "aggressive organic solvents, gases and venting (hydrophobic) or mixed aqueous–organic samples (hydrophilic)",
+  PVDF: "protein and peptide samples, biological fluids and HPLC (hydrophilic) or gases and venting (hydrophobic)",
+  "Cellulose acetate (CA)": "aqueous solutions, culture media and protein samples, with very low protein binding",
+  "Mixed cellulose ester (MCE)": "microbiological testing, particle analysis and general aqueous filtration",
+};
+
+export function partSummary(s: Sku) {
+  const p = specOf(s);
+  const use = USES[p.material] ?? "laboratory filtration";
+  const pore = p.pore === "0.22 µm" ? "0.22 µm removes bacteria, so it suits sterilisation and UHPLC columns." : p.pore === "0.45 µm" ? "0.45 µm removes particles for routine clarification and HPLC." : "";
+  return [
+    `Orient Filtr ${s.id} is a ${p.sterile ? "sterile" : "non-sterile"} ${p.material} ${p.type.toLowerCase()}${p.diameter ? `, ${p.diameter}` : ""}${p.pore ? `, ${p.pore} pore size` : ""}, packed ${s.pack} per pack.`,
+    `${p.material} is used for ${use}. ${pore}`.trim(),
+    p.housing.startsWith("Welded") ? "The welded housing is sealed without adhesive, which lowers extractables for LC-MS and trace analysis." : "",
+    p.grid ? `${p.grid}; membranes are sterile and suit colony counting by membrane filtration.` : "",
+  ].filter(Boolean);
+}
+
+/** Which keyword page a part belongs to, for breadcrumbs and links. */
+export function hubFor(s: Sku): FilterPage | undefined {
+  if (s.family === "grid") return getPage("gridded-membrane-filters");
+  if (s.family === "venting") return getPage("capsule-filters");
+  if (s.family === "disc") return getPage("membrane-filters-for-lcms");
+  if (/Nylon/.test(s.description)) return getPage("nylon-syringe-filters");
+  if (/PVDF/.test(s.description)) return getPage("pvdf-syringe-filters");
+  return getPage("syringe-filters");
+}
+
+export function relatedParts(s: Sku, n = 8) {
+  const p = specOf(s);
+  const score = (x: Sku) => {
+    const q = specOf(x);
+    return (x.family === s.family ? 4 : 0) + (q.material === p.material ? 3 : 0) + (q.diameter === p.diameter ? 1 : 0) + (q.pore === p.pore ? 1 : 0);
+  };
+  return ALL_PARTS.filter((x) => x.id !== s.id).sort((a, b) => score(b) - score(a)).slice(0, n);
+}

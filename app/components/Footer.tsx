@@ -30,6 +30,7 @@ const footerLinks = {
       { label: "Signaling Pathways", href: "/signaling-pathways" },
       { label: "Solarbio in India", href: "/solarbio" },
       { label: "Lab Filters", href: "/filters" },
+      { label: "Orient Filtr in India", href: "/orient-filtr" },
       { label: "Product Guides", href: "/guides" },
       { label: "US Lab Filters", href: "/us-lab-filters/" },
       { label: "FAQ", href: "/faq" },
