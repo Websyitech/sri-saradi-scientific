@@ -20,6 +20,8 @@ export type FilterPage = {
   skus?: (s: Sku) => boolean;
   ranges?: { name: string; detail: string }[];
   specs?: [string, string][];
+  /** Optional comparison table shown under the introduction. */
+  table?: { title: string; note?: string; head: string[]; rows: string[][] };
   faqs: { q: string; a: string }[];
   related: string[];
 };
@@ -40,6 +42,15 @@ export const PAGES: FilterPage[] = [
       "Choose 13 mm for sample volumes up to about 10 mL and 25 mm for up to about 100 mL. Use 0.22 µm for sterilisation and UHPLC columns, 0.45 µm for routine clarification and HPLC. Standard (injection-moulded) and welded housings are both available, in packs of 100.",
     ],
     skus: (s) => s.family === "syringe" || s.family === "sterile",
+    table: {
+      title: "Hydrophobic or hydrophilic syringe filter?",
+      head: ["", "Hydrophilic", "Hydrophobic"],
+      rows: [
+        ["Use for", "Water, buffers, media and most mixed samples", "Organic solvents, air and gases"],
+        ["Membranes", "Nylon, PES, CA, hydrophilic PVDF, hydrophilic PTFE", "Hydrophobic PTFE, hydrophobic PVDF"],
+        ["Pre-wetting", "Not needed", "Pre-wet with alcohol before aqueous samples"],
+      ],
+    },
     specs: [
       ["Membranes", "Nylon, PVDF (hydrophilic / hydrophobic), PES, PTFE (hydrophilic / hydrophobic), CA"],
       ["Diameters", "13 mm, 25 mm, 30 mm (sterile CA)"],
@@ -109,16 +120,28 @@ export const PAGES: FilterPage[] = [
   {
     slug: "uplc-certified-syringe-filters",
     keyword: "UPLC certified syringe filters",
-    title: "Syringe Filters for UPLC & HPLC, 0.22 µm | India",
-    description: "0.22 µm syringe filters for UPLC and UHPLC sample prep: Nylon, PVDF, PES and PTFE, welded low-extractable housings. HPLC-certified options. Supplied across India.",
-    h1: "Syringe Filters for UPLC and HPLC",
+    title: "Syringe Filters for HPLC & UPLC: Which to Use | India",
+    description: "Which syringe filter for HPLC or UPLC? Compare Nylon, PVDF, PES and PTFE by sample and solvent, 0.22 vs 0.45 µm, 13 and 25 mm. Quotes in INR, supplied across India.",
+    h1: "Syringe Filters for HPLC and UPLC",
     intro: [
+      "For most HPLC samples, start with a 0.45 µm hydrophilic PTFE or Nylon syringe filter; for UPLC, or any column with sub-2 µm particles, use 0.22 µm. Use PVDF or PES for protein samples and hydrophobic PTFE for pure organic solvents.",
       "UPLC and UHPLC columns packed with sub-2 µm particles need samples filtered at 0.22 µm to protect the column frit and extend column life. Orient Filtr offers 0.22 µm syringe filters in Nylon, PVDF, PES and PTFE, with HPLC-certified (low-UV-extractable) membranes.",
       "For the lowest background, choose welded syringe filters: the housing is sealed without adhesive. Ask us for the certificate of analysis and certification details for the specific part number you need.",
     ],
-    skus: (s) => /0\.22/.test(s.description) && (s.family === "syringe" || s.family === "sterile"),
+    skus: (s) => s.family === "syringe",
+    table: {
+      title: "Which syringe filter for your HPLC sample?",
+      note: "A starting guide. Check compatibility with your own solvent, and discard the first few drops of filtrate.",
+      head: ["Sample or solvent", "Membrane", "Avoid"],
+      rows: [
+        ["Mixed water and methanol or acetonitrile", "Hydrophilic PTFE or Nylon", "Hydrophobic PTFE without pre-wetting"],
+        ["Protein or peptide samples", "Hydrophilic PVDF or PES", "Nylon (binds protein)"],
+        ["Pure organic solvents", "Hydrophobic or hydrophilic PTFE", "PES and CA (attacked by many solvents)"],
+        ["Buffers and aqueous samples", "PES, Nylon or hydrophilic PVDF", "Hydrophobic membranes"],
+      ],
+    },
     specs: [
-      ["Pore size", "0.22 µm (recommended for sub-2 µm columns)"],
+      ["Pore size", "0.22 µm for sub-2 µm columns; 0.45 µm for routine HPLC"],
       ["Membranes", "Nylon, PVDF, PES, PTFE"],
       ["Diameters", "13 mm (≤10 mL), 25 mm (≤100 mL)"],
       ["Low extractables", "Welded housings, no adhesive"],

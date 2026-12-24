@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cache } from "react";
 import prisma from "@/app/lib/prisma";
+import { SYNONYMS, trustedCas, cleanPurity } from "@/app/lib/productFacts";
 import QuickQuote from "@/app/components/QuickQuote";
 
 /**
@@ -14,6 +15,10 @@ const NAVY = "#2D2B7F";
 const clean = (s: string | null | undefined) =>
   (s || "")
     .replace(/<[^>]*>/g, " ")
+    // Text saved in the wrong encoding during import.
+    .replace(/‚ÑÉ/g, "℃")
+    .replace(/‚â•/g, "≥")
+    .replace(/Œº/g, "μ")
     .replace(/&times;/g, "×")
     .replace(/&amp;/g, "&")
     .replace(/&nbsp;/g, " ")
@@ -131,12 +136,15 @@ function overview(p: Row, name: string, brand: string, categoryName: string) {
 const td = { border: "1px solid #e5e7eb", padding: "10px 12px", verticalAlign: "top" as const, textAlign: "left" as const, fontSize: 14 };
 
 export default async function ProductSeoDetails({ catalogNumber }: { catalogNumber: string }) {
-  const p = await getFull(catalogNumber);
-  if (!p) return null;
+  const row = await getFull(catalogNumber);
+  if (!row) return null;
+  const p: Row = { ...row, casNumber: trustedCas(row.casNumber as string | null), purity: cleanPurity(row.purity as string | null) };
+  const synonyms = SYNONYMS[p.catalogNumber] ?? [];
   const name = clean(p.name);
   const brand = clean((p.brand as string) || (p.manufacturer as string));
   const categoryName = p.category ? p.category.name.replace(/Protiens/i, "Proteins") : "";
   const specs = SPEC_FIELDS.map(([k, label]) => [label, clean(p[k] as string | null)] as const).filter(([, val]) => val && val.length < 400);
+  if (synonyms.length) specs.splice(1, 0, ["Also known as", synonyms.join(", ")]);
   const seen = new Set<string>();
   const uniqueSpecs = specs.filter(([label, val]) => (seen.has(label + val) ? false : (seen.add(label + val), true)));
   const related = await getRelated(p.id, p.categoryId, p.subCategory);
@@ -153,6 +161,7 @@ export default async function ProductSeoDetails({ catalogNumber }: { catalogNumb
       <div style={{ display: "grid", gap: 32, gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))" }}>
         <div>
           <h2 style={{ fontSize: 22, color: NAVY, margin: "0 0 14px" }}>About {name}</h2>
+          {synonyms.length > 0 && <p style={{ lineHeight: 1.7, margin: "0 0 12px", fontSize: 15 }}>{name} is also sold as {synonyms.join(", ")}.</p>}
           {overview(p, name, brand, categoryName).map((t, i) => (
             <p key={i} style={{ lineHeight: 1.7, margin: "0 0 12px", fontSize: 15 }}>{t}</p>
           ))}

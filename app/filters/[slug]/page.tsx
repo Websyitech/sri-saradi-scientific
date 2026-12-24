@@ -94,6 +94,19 @@ export default async function FilterPage({ params }: Props) {
           {p.intro.map((t, i) => <p key={i} style={{ fontSize: 17, lineHeight: 1.7, margin: "0 0 16px" }}>{t}</p>)}
         </section>
 
+        {p.table && (
+          <section style={{ marginTop: 32, maxWidth: 820 }}>
+            <h2 style={{ fontSize: 24, color: NAVY, margin: "0 0 14px" }}>{p.table.title}</h2>
+            <div style={{ overflowX: "auto" }}>
+              <table style={{ borderCollapse: "collapse", width: "100%", background: "#fff" }}>
+                <thead><tr>{p.table.head.map((h, i) => <th key={i} style={{ ...cell, background: "#f3f4f6" }}>{h}</th>)}</tr></thead>
+                <tbody>{p.table.rows.map((r) => <tr key={r[0]}>{r.map((c, i) => <td key={i} style={{ ...cell, fontWeight: i === 0 ? 600 : 400 }}>{c}</td>)}</tr>)}</tbody>
+              </table>
+            </div>
+            {p.table.note && <p style={{ fontSize: 14, color: "#4b5563", margin: "10px 0 0" }}>{p.table.note}</p>}
+          </section>
+        )}
+
         {p.specs && (
           <section style={{ marginTop: 32, maxWidth: 820 }}>
             <h2 style={{ fontSize: 24, color: NAVY, margin: "0 0 14px" }}>Specifications</h2>

@@ -5,6 +5,7 @@ import prisma from "@/app/lib/prisma";
 import { transformProductsForDisplay } from "@/lib/character-transformer";
 import ProductDetailClient, { type Product } from "./ProductDetailClient";
 import ProductSeoDetails from "./ProductSeoDetails";
+import { STORED_PRICES_ARE_INR, SYNONYMS, trustedCas, cleanPurity } from "@/app/lib/productFacts";
 
 type Props = { params: Promise<{ slug: string[] }> };
 
@@ -69,7 +70,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = { ...loaded.product, name: loaded.raw.name, description: loaded.raw.description };
   const canonical = `/products/${encodeURIComponent(p.catalogNumber)}`;
   const brand = p.brand || p.manufacturer || "";
-  const name = stripTags(p.name);
+  const alias = SYNONYMS[p.catalogNumber]?.[0];
+  const name = alias ? `${alias} (${stripTags(p.name)})` : stripTags(p.name);
   const cat = p.catalogNumber;
   // Searchers type the catalogue number, so it leads; "Price in India" says who we serve.
   const nameHasCat = name.toLowerCase().includes(cat.toLowerCase());
@@ -81,7 +83,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       `${head} – Sri Saradi Scientific`,
     ].find((t) => t.length <= 65) ?? (head.length > 62 ? `${head.slice(0, 60).trimEnd()}…` : head);
   const packs = (p.variants || []).map((v) => v.packSize).filter(Boolean).slice(0, 4);
-  const prices = (p.variants || []).map((v) => Number(v.price)).filter((n) => Number.isFinite(n) && n > 0);
+  const prices = STORED_PRICES_ARE_INR ? (p.variants || []).map((v) => Number(v.price)).filter((n) => Number.isFinite(n) && n > 0) : [];
   const body = stripTags(p.description);
   const description = [
     `${brand ? `${brand} ` : ""}${cat} ${name} in India.`,
@@ -112,7 +114,7 @@ export default async function ProductPage({ params }: Props) {
 
   const jsonLd = product
     ? (() => {
-        const prices = (product.variants || [])
+        const prices = (STORED_PRICES_ARE_INR ? product.variants || [] : [])
           .map((v) => Number(v.price))
           .filter((n) => Number.isFinite(n) && n > 0);
         // Google rejects Product markup without offers/review/rating; price-on-request items get none.
@@ -154,7 +156,9 @@ export default async function ProductPage({ params }: Props) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
       )}
-      <ProductDetailClient initialProduct={loaded?.product ?? null} />
+      <ProductDetailClient
+        initialProduct={loaded ? { ...loaded.product, casNumber: trustedCas(loaded.product.casNumber), purity: cleanPurity(loaded.product.purity) } : null}
+      />
       {product && <ProductSeoDetails catalogNumber={product.catalogNumber} />}
     </>
   );
