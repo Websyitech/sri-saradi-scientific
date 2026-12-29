@@ -1,6 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/app/lib/prisma";
 import { adminAuth } from "@/app/lib/adminAuth";
+import { safeAmazonUrl } from "@/app/lib/amazonUrl";
+
+/** Normalises data.amazonUrl; false when something was entered that is not an Amazon link. */
+function cleanAmazonUrl(data: Record<string, unknown>) {
+  if (!("amazonUrl" in data)) return true;
+  const entered = typeof data.amazonUrl === "string" ? data.amazonUrl.trim() : data.amazonUrl;
+  data.amazonUrl = safeAmazonUrl(entered);
+  return !entered || data.amazonUrl !== null;
+}
+const BAD_AMAZON_URL = { error: "Amazon link must be a full https://www.amazon.in/... address" };
 
 const productInclude = {
   category: true,
@@ -52,6 +62,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const { variants, ...data } = await request.json();
+    if (!cleanAmazonUrl(data)) return NextResponse.json(BAD_AMAZON_URL, { status: 400 });
     const product = await prisma.product.create({
       data: {
         ...data,
@@ -74,6 +85,7 @@ export async function PUT(request: NextRequest) {
 
   try {
     const { id, variants, ...data } = await request.json();
+    if (!cleanAmazonUrl(data)) return NextResponse.json(BAD_AMAZON_URL, { status: 400 });
 
     // Delete existing variants then re-create (simple upsert strategy)
     await prisma.productVariant.deleteMany({ where: { productId: id } });

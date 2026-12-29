@@ -203,6 +203,7 @@ model Product {
   section               String?
   storage               String?
   subCategory           String?
+  amazonUrl             String?
   variants              ProductVariant[]
   category              Category?        @relation(fields: [categoryId], references: [id])
 

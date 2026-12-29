@@ -1,12 +1,19 @@
 import type { Metadata } from "next";
 import prisma from "@/app/lib/prisma";
 import { cache } from "react";
+import { getAmazonProducts } from "@/app/lib/amazonProducts";
 import ProductsClient from "./ProductsClient";
 import { fitTitle } from "@/app/solarbio/brandData";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || "";
+
+/** Same test as the /solarbio pages: only these products appear there. */
+const SOLARBIO = {
+  isActive: true,
+  OR: [{ brand: { equals: "Solarbio", mode: "insensitive" as const } }, { manufacturer: { equals: "Solarbio", mode: "insensitive" as const } }],
+};
 
 const getCategory = cache(async (slug: string) => {
   if (!slug) return null;
@@ -18,7 +25,8 @@ const getCategory = cache(async (slug: string) => {
         slug: true,
         description: true,
         _count: { select: { products: { where: { isActive: true } } } },
-        children: { select: { slug: true, _count: { select: { products: { where: { isActive: true } } } } } },
+        children: { select: { slug: true, _count: { select: { products: { where: SOLARBIO } } } } },
+        products: { where: SOLARBIO, select: { id: true }, take: 1 },
       },
     })
     .catch(() => null);
@@ -26,7 +34,8 @@ const getCategory = cache(async (slug: string) => {
 
 /** Server-rendered Solarbio landing page for a category (/solarbio/slug), or a single child's when the category is only a wrapper. */
 function brandPagePath(cat: NonNullable<Awaited<ReturnType<typeof getCategory>>>) {
-  if (cat._count.products > 0) return `/solarbio/${cat.slug}`;
+  if (cat.products.length > 0) return `/solarbio/${cat.slug}`;
+  if (cat._count.products > 0) return null; // only other brands here: the listing is its own page
   const kids = cat.children.filter((c) => c._count.products > 0);
   return kids.length === 1 ? `/solarbio/${kids[0].slug}` : null;
 }
@@ -56,5 +65,13 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 export default async function ProductsPage({ searchParams }: Props) {
   const sp = await searchParams;
   const cat = await getCategory(one(sp.category).split(",")[0].trim());
-  return <ProductsClient initialCategoryName={cat?.name.replace(/Protiens/i, "Proteins")} />;
+  const otherBrand = !!cat && cat._count.products > 0 && cat.products.length === 0;
+  const showShop = !cat && (await getAmazonProducts()).length > 0;
+  return (
+    <ProductsClient
+      initialCategoryName={cat?.name.replace(/Protiens/i, "Proteins")}
+      otherBrand={otherBrand}
+      showShop={showShop}
+    />
+  );
 }

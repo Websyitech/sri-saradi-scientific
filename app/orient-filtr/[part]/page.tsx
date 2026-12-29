@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ALL_PARTS, getPart, hubFor, partSummary, relatedParts, specOf } from "../../filters/data";
+import { getAmazonProducts } from "@/app/lib/amazonProducts";
+import BuyOnAmazon from "@/app/components/BuyOnAmazon";
 import QuickQuote from "@/app/components/QuickQuote";
 
 const SITE = "https://srisaradiscientific.com";
@@ -9,6 +11,7 @@ const NAVY = "#2D2B7F";
 
 type Props = { params: Promise<{ part: string }> };
 
+export const revalidate = 300;
 export const dynamicParams = false;
 export function generateStaticParams() {
   return ALL_PARTS.map((s) => ({ part: s.id }));
@@ -33,6 +36,7 @@ export default async function PartPage({ params }: Props) {
   const s = getPart((await params).part);
   if (!s) notFound();
   const p = specOf(s);
+  const amazon = (await getAmazonProducts(s.id))[0];
   const hub = hubFor(s);
   const related = relatedParts(s);
   const url = `${SITE}/orient-filtr/${s.id}`;
@@ -75,6 +79,7 @@ export default async function PartPage({ params }: Props) {
           <h1 style={{ fontSize: "clamp(24px, 3.4vw, 34px)", margin: "6px 0 10px", lineHeight: 1.25 }}>{s.id} {shortName(s.description)}</h1>
           <p style={{ margin: "0 0 18px", fontSize: 16, color: "#374151" }}>Pack of {s.pack} · Price on request in INR with GST invoice · Delivery across India</p>
           <QuickQuote product={`${s.id} ${s.description}`} />
+          {amazon && <div style={{ marginTop: 14 }}><BuyOnAmazon href={amazon.amazonUrl} product={s.id} /></div>}
         </div>
 
         <div style={{ display: "grid", gap: 28, gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", marginTop: 28 }}>

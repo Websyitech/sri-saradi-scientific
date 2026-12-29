@@ -1,3 +1,4 @@
+import { safeAmazonUrl } from "@/app/lib/amazonUrl";
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/app/lib/prisma";
 import { registerImportProgress } from "@/app/lib/importProgress";
@@ -173,6 +174,7 @@ export async function POST(request: NextRequest) {
             const size = row[Object.keys(mapping).find((col) => mapping[col] === "size") || ""]?.trim();
             const image = row[Object.keys(mapping).find((col) => mapping[col] === "image") || ""]?.trim();
             const brand = row[Object.keys(mapping).find((col) => mapping[col] === "brand") || ""]?.trim();
+            const amazonUrl = safeAmazonUrl(row[Object.keys(mapping).find((col) => mapping[col] === "amazonUrl") || ""]);
             const casNumber = row[Object.keys(mapping).find((col) => mapping[col] === "casNumber") || ""]?.trim();
             const storage = row[Object.keys(mapping).find((col) => mapping[col] === "storage") || ""]?.trim();
             const purity = row[Object.keys(mapping).find((col) => mapping[col] === "purity") || ""]?.trim();
@@ -244,6 +246,7 @@ export async function POST(request: NextRequest) {
                 size: size || undefined,
                 image: image || undefined,
                 brand: brand || undefined,
+                amazonUrl: amazonUrl || undefined,
                 casNumber: casNumber || undefined,
                 storage: storage || undefined,
                 purity: purity || undefined,

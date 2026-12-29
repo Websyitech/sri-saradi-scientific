@@ -1,5 +1,6 @@
 "use client";
 
+import { safeAmazonUrl } from "@/app/lib/amazonUrl";
 import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { FaChevronDown, FaChevronUp, FaSearch, FaThList, FaTh, FaCheckCircle } from "react-icons/fa";
@@ -28,6 +29,7 @@ interface Product {
   abTarget?: string | null;
   productLine?: string | null;
   subCategory?: string | null;
+  amazonUrl?: string | null;
   variants?: ProductVariant[];
 }
 
@@ -53,9 +55,22 @@ interface FilterItem {
   options: FilterOption[];
 }
 
-export default function ProductsPage({ initialCategoryName }: { initialCategoryName?: string } = {}) {
+export default function ProductsPage({
+  initialCategoryName,
+  otherBrand = false,
+  showShop = false,
+}: {
+  initialCategoryName?: string;
+  /** The category only holds products from brands other than Solarbio. */
+  otherBrand?: boolean;
+  /** At least one product has an Amazon link. */
+  showShop?: boolean;
+} = {}) {
   const searchParams = useSearchParams();
   const categoryParam = searchParams?.get("category") || "";
+  // Category pages list every brand in the category (site links all carry brand=Solarbio);
+  // without a category, ?brand= narrows the list and no brand means the whole catalogue.
+  const brandFilter = categoryParam ? "" : searchParams?.get("brand") || "";
   const serverUrl = process.env.NEXT_PUBLIC_SERVER_URL || "";
 
   const [categories, setCategories] = useState<Category[]>([]);
@@ -141,7 +156,7 @@ export default function ProductsPage({ initialCategoryName }: { initialCategoryN
   useEffect(() => {
     setFiltersLoading(true);
     const params = new URLSearchParams();
-    params.set("brand", "Solarbio");
+    if (brandFilter) params.set("brand", brandFilter);
     params.set("limit", "1000");
     // Use category slug/param directly instead of ID since it supports both slugs and IDs
     if (categoryParam) {
@@ -260,7 +275,7 @@ export default function ProductsPage({ initialCategoryName }: { initialCategoryN
       })
       .catch(() => {})
       .finally(() => setFiltersLoading(false));
-  }, [categoryParam, keyword, JSON.stringify(selectedFilters)]);
+  }, [categoryParam, keyword, JSON.stringify(selectedFilters), brandFilter]);
 
   // Load products based on selected category slug, search, pagination, and filters
   useEffect(() => {
@@ -269,7 +284,7 @@ export default function ProductsPage({ initialCategoryName }: { initialCategoryN
     const params = new URLSearchParams();
     params.set("limit", pageSize.toString());
     params.set("offset", "0");
-    params.set("brand", "Solarbio");
+    if (brandFilter) params.set("brand", brandFilter);
     if (categoryParam) {
       params.set("category", categoryParam);
     }
@@ -310,7 +325,7 @@ export default function ProductsPage({ initialCategoryName }: { initialCategoryN
       })
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, [categoryParam, selectedFilters, keyword, pageSize]);
+  }, [categoryParam, selectedFilters, keyword, pageSize, brandFilter]);
 
   // Load products for pagination
   useEffect(() => {
@@ -319,7 +334,7 @@ export default function ProductsPage({ initialCategoryName }: { initialCategoryN
     const params = new URLSearchParams();
     params.set("limit", pageSize.toString());
     params.set("offset", offset.toString());
-    params.set("brand", "Solarbio");
+    if (brandFilter) params.set("brand", brandFilter);
     if (categoryParam) {
       params.set("category", categoryParam);
     }
@@ -359,7 +374,7 @@ export default function ProductsPage({ initialCategoryName }: { initialCategoryN
       })
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, [currentPage, categoryParam, selectedFilters, keyword, pageSize]);
+  }, [currentPage, categoryParam, selectedFilters, keyword, pageSize, brandFilter]);
 
   // Check if user is logged in
   useEffect(() => {
@@ -454,7 +469,7 @@ export default function ProductsPage({ initialCategoryName }: { initialCategoryN
   const breadcrumbs = [
     { label: "Home", href: "/" },
     { label: "Products", href: "/products" },
-    { label: "Solarbio", href: "/products?brand=Solarbio" },
+    ...(otherBrand ? [] : [{ label: "Solarbio", href: "/products?brand=Solarbio" }]),
     { label: selectedCategoryName || "Products", href: "" },
   ];
 
@@ -921,6 +936,13 @@ export default function ProductsPage({ initialCategoryName }: { initialCategoryN
               </a>
             ))}
           </div>
+        </section>
+      )}
+
+      {showShop && !selectedCategoryName && (
+        <section style={{ maxWidth: "1400px", margin: "0 auto", padding: "40px" }}>
+          <h2 style={{ fontSize: "24px", fontWeight: 800, color: "#171717", margin: "0 0 10px 0" }}>Orient Filtr Shop</h2>
+          <a href="/orient-filtr/shop" style={{ color: "var(--primary)", fontWeight: 600 }}>Lab filters you can order on Amazon →</a>
         </section>
       )}
 
@@ -1397,6 +1419,7 @@ export default function ProductsPage({ initialCategoryName }: { initialCategoryN
                     </button>
                   </div>
                 </div>
+                <div>
                 <div style={{ display: "flex", gap: "3px", justifyContent: "center" }}>
                   <a
                     href={`/products/${product.catalogNumber}`}
@@ -1434,6 +1457,18 @@ export default function ProductsPage({ initialCategoryName }: { initialCategoryN
                   >
                     Quote
                   </button>
+                </div>
+                  {safeAmazonUrl(product.amazonUrl) && (
+                    <a
+                      href={safeAmazonUrl(product.amazonUrl)!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Buy ${product.catalogNumber} on Amazon`}
+                      style={{ background: "#ffd814", color: "#0f1111", padding: "4px 6px", borderRadius: "3px", fontSize: "10px", fontWeight: 600, textDecoration: "none", marginTop: "3px", display: "flex", alignItems: "center", justifyContent: "center", whiteSpace: "nowrap" }}
+                    >
+                      Amazon
+                    </a>
+                  )}
                 </div>
               </div>
             </div>
@@ -1597,6 +1632,17 @@ export default function ProductsPage({ initialCategoryName }: { initialCategoryN
                   >
                     Get Quote
                   </button>
+                  {safeAmazonUrl(product.amazonUrl) && (
+                    <a
+                      href={safeAmazonUrl(product.amazonUrl)!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Buy ${product.catalogNumber} on Amazon`}
+                      style={{ background: "#ffd814", color: "#0f1111", padding: "8px 16px", borderRadius: "4px", fontSize: "12px", fontWeight: 600, textDecoration: "none", display: "flex", alignItems: "center", justifyContent: "center", whiteSpace: "nowrap" }}
+                    >
+                      Amazon
+                    </a>
+                  )}
                 </div>
               </div>
             ))}

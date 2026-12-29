@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
-import { FaArrowLeft, FaCheckCircle, FaShoppingCart } from "react-icons/fa";
+import { FaAmazon, FaArrowLeft, FaCheckCircle, FaShoppingCart } from "react-icons/fa";
+import { safeAmazonUrl } from "@/app/lib/amazonUrl";
 import { cleanText } from "../../utils/textUtils";
 import { formatForScientificDisplay } from "../../utils/scientific-formatter";
 
@@ -28,6 +29,7 @@ export interface Product {
   purity?: string | null;
   storage?: string | null;
   casNumber?: string | null;
+  amazonUrl?: string | null;
   variants?: ProductVariant[];
   category?: {
     slug: string;
@@ -654,6 +656,35 @@ export default function ProductDetailPage({ initialProduct = null }: { initialPr
                 <FaShoppingCart style={{ fontSize: "16px" }} />
                 Get Quote
               </button>
+            )}
+
+            {/* Same product on Amazon, for customers who want to order straight away */}
+            {safeAmazonUrl(product.amazonUrl) && (
+              <a
+                href={safeAmazonUrl(product.amazonUrl)!}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  background: "#ffd814",
+                  color: "#0f1111",
+                  border: "1px solid #fcd200",
+                  padding: "14px 40px",
+                  borderRadius: "6px",
+                  fontSize: "15px",
+                  fontWeight: 700,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "8px",
+                  marginTop: "12px",
+                  width: "100%",
+                  boxSizing: "border-box",
+                  textDecoration: "none",
+                }}
+              >
+                <FaAmazon aria-hidden style={{ fontSize: "18px" }} />
+                Buy on Amazon
+              </a>
             )}
 
             {/* Quote Form Modal */}

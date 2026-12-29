@@ -29,6 +29,7 @@ interface Product {
   purity?: string;
   storage?: string;
   image?: string;
+  amazonUrl?: string;
   material?: string;
   volume?: string;
   needleShape?: string;
@@ -78,7 +79,7 @@ const emptyForm = {
   catalogNumber: "", name: "", description: "", brand: "", manufacturer: "",
   productLine: "", categoryId: "", primaryCategory: "", subCategory: "",
   applications: "", casNumber: "", purity: "", storage: "",
-  material: "", volume: "", needleShape: "", size: "", section: "", image: "",
+  material: "", volume: "", needleShape: "", size: "", section: "", image: "", amazonUrl: "",
   // Antibody
   abType: "", abHost: "", abReactivity: "", abTarget: "", abCloneType: "",
   abIsotype: "", abImmunogen: "", abCalculatedMw: "", abPurification: "",
@@ -153,7 +154,7 @@ export default function AdminProducts() {
       subCategory: p.subCategory || "", applications: p.applications || "",
       casNumber: p.casNumber || "", purity: p.purity || "", storage: p.storage || "",
       material: p.material || "", volume: p.volume || "", needleShape: p.needleShape || "",
-      size: p.size || "", section: p.section || "", image: p.image || "",
+      size: p.size || "", section: p.section || "", image: p.image || "", amazonUrl: p.amazonUrl || "",
       // Antibody
       abType: p.abType || "", abHost: p.abHost || "", abReactivity: p.abReactivity || "",
       abTarget: p.abTarget || "", abCloneType: p.abCloneType || "", abIsotype: p.abIsotype || "",
@@ -213,8 +214,13 @@ export default function AdminProducts() {
       ...form,
       variants: cleanVariants,
     };
-    await fetch("/api/admin/products", { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const res = await fetch("/api/admin/products", { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     setSaving(false);
+    if (!res.ok) {
+      const data = await res.json().catch(() => null);
+      alert(data?.error || "Could not save the product");
+      return;
+    }
     setModalOpen(false);
     load();
   };
@@ -629,6 +635,11 @@ export default function AdminProducts() {
           <div style={{ marginBottom: "16px" }}>
             <label style={labelStyle}>Description</label>
             <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} style={{ ...inputStyle, resize: "vertical" }} />
+          </div>
+
+          <div style={{ marginBottom: "16px" }}>
+            <label style={labelStyle}>Amazon link (shows a &quot;Buy on Amazon&quot; button)</label>
+            <input type="url" value={form.amazonUrl} onChange={(e) => setForm({ ...form, amazonUrl: e.target.value })} style={inputStyle} placeholder="https://www.amazon.in/dp/..." />
           </div>
 
           {/* ── Brand & Category ── */}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ALL_PARTS, PAGES, specOf } from "../filters/data";
+import { getAmazonProducts } from "@/app/lib/amazonProducts";
 import QuickQuote from "@/app/components/QuickQuote";
 
 const SITE = "https://srisaradiscientific.com";
@@ -15,6 +16,8 @@ export const metadata: Metadata = {
   openGraph: { title, description, url: "/orient-filtr", type: "website", images: ["/assets/orientfiltr-logo.webp"] },
 };
 
+export const revalidate = 300;
+
 const FAQS = [
   { q: "Is Sri Saradi Scientific an Orient Filtr distributor in India?", a: "Yes. Sri Saradi Scientific, Hyderabad, supplies Orient Filtr laboratory and process filters across India, with quotations in INR and a GST invoice." },
   { q: "Which Orient Filtr products can I buy in India?", a: "Syringe filters (Nylon, PES, PTFE, PVDF, CA; sterile and non-sterile; standard and welded), 47 and 142 mm membrane discs, sterile gridded MCE membranes, 50 mm PTFE venting filters, and capsule and cartridge filters for process filtration." },
@@ -24,7 +27,8 @@ const FAQS = [
 
 const cell = { border: "1px solid #e5e7eb", padding: "9px 12px", textAlign: "left" as const, verticalAlign: "top" as const, fontSize: 14 };
 
-export default function OrientFiltrPage() {
+export default async function OrientFiltrPage() {
+  const hasShop = (await getAmazonProducts()).length > 0;
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -63,6 +67,7 @@ export default function OrientFiltrPage() {
             {ALL_PARTS.length} Orient Filtr lab filter part numbers, plus capsule and cartridge filters for process work — supplied from Hyderabad with delivery across India.
           </p>
           <QuickQuote product="Orient Filtr filters" light />
+          {hasShop && <p style={{ margin: "16px 0 0" }}><Link href="/orient-filtr/shop" style={{ color: "#fff", fontWeight: 600, textDecoration: "underline" }}>Orient Filtr shop: order on Amazon →</Link></p>}
         </div>
       </section>
 
