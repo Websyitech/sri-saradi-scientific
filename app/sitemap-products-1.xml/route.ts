@@ -28,7 +28,8 @@ export async function GET() {
 
     // Add first 7000 products
     const products = await prisma.product.findMany({
-      where: { isActive: true },
+      // Orient Filtr parts are listed as /orient-filtr/<part> in sitemap-main
+      where: { isActive: true, id: { not: { startsWith: "orientfiltr-" } } },
       select: { catalogNumber: true, updatedAt: true },
       take: 7000,
       orderBy: { catalogNumber: 'asc' }

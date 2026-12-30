@@ -54,6 +54,7 @@ export default async function OrientFiltrShop() {
                 <span style={{ fontSize: 13, color: "#6b7280" }}>{p.brand ? `${p.brand} · ` : ""}Cat. no. {p.catalogNumber}</span>
                 <h2 style={{ fontSize: 17, lineHeight: 1.4, margin: "6px 0" }}><Link href={href} style={{ color: NAVY, textDecoration: "none" }}>{p.name}</Link></h2>
                 {pack && <span style={{ fontSize: 14, color: "#4b5563" }}>Pack: {pack}</span>}
+                <Link href={href} style={{ color: NAVY, fontWeight: 600, fontSize: 14, marginTop: 8 }}>View full details →</Link>
                 <div style={{ marginTop: "auto", paddingTop: 16, display: "grid", gap: 10 }}>
                   <BuyOnAmazon href={p.amazonUrl} product={p.catalogNumber} />
                   <QuickQuote product={`${p.catalogNumber} ${p.name}`} variant="button" />
