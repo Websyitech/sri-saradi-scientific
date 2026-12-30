@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { cache } from "react";
-import { notFound, permanentRedirect } from "next/navigation";
-import { getPart } from "@/app/filters/data";
+import { notFound } from "next/navigation";
 import prisma from "@/app/lib/prisma";
 import { transformProductsForDisplay } from "@/lib/character-transformer";
 import ProductDetailClient, { type Product } from "./ProductDetailClient";
@@ -56,10 +55,6 @@ async function productFor(slug: string[] | undefined) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const path = `/products/${(slug || []).join("/")}`;
-
-  // Orient Filtr parts have their own page with full details; keep one URL per part.
-  // Done here, before the response starts, so it is a real 308.
-  if (slug?.length === 1 && getPart(decodeURIComponent(slug[0]))) permanentRedirect(`/orient-filtr/${decodeURIComponent(slug[0])}`);
 
   if (slug?.length === 2) {
     const category = decodeURIComponent(slug[1]).replace(/-/g, " ");
